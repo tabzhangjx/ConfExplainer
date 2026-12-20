@@ -1,0 +1,21 @@
+Dataset,Baseline,Mean,SD,Method,Mean,SD,Unit,Source
+BA-2motifs,PGExplainer,88.15,0.69,ConfExplainer,97.19,0.04,AUROC (%),Table 1
+MUTAG,PGExplainer,65.31,8.78,ConfExplainer,90.14,0.97,AUROC (%),Table 1
+Benzene,PGExplainer,77.57,1.43,ConfExplainer,77.80,1.32,AUROC (%),Table 1
+Fluoride-Carbonyl,PGExplainer,54.78,4.42,ConfExplainer,59.27,1.48,AUROC (%),Table 1
+Alkane-Carbonyl,PGExplainer,73.05,2.00,ConfExplainer,81.52,0.22,AUROC (%),Table 1
+BA-2motifs,Deep ensemble,80.47,1.20,ConfExplainer,97.19,0.04,AUROC (%),Table 1
+MUTAG,Deep ensemble,68.78,1.16,ConfExplainer,90.14,0.97,AUROC (%),Table 1
+Benzene,Deep ensemble,78.60,0.24,ConfExplainer,77.80,1.32,AUROC (%),Table 1
+Fluoride-Carbonyl,Deep ensemble,52.59,1.11,ConfExplainer,59.27,1.48,AUROC (%),Table 1
+Alkane-Carbonyl,Deep ensemble,74.44,0.18,ConfExplainer,81.52,0.22,AUROC (%),Table 1
+BA-2motifs,Bootstrap ensemble,81.56,0.96,ConfExplainer,97.19,0.04,AUROC (%),Table 1
+MUTAG,Bootstrap ensemble,68.63,1.53,ConfExplainer,90.14,0.97,AUROC (%),Table 1
+Benzene,Bootstrap ensemble,78.11,0.24,ConfExplainer,77.80,1.32,AUROC (%),Table 1
+Fluoride-Carbonyl,Bootstrap ensemble,55.70,1.61,ConfExplainer,59.27,1.48,AUROC (%),Table 1
+Alkane-Carbonyl,Bootstrap ensemble,75.17,0.33,ConfExplainer,81.52,0.22,AUROC (%),Table 1
+BA-2motifs,GNNExplainer,54.58,1.21,ConfExplainer,97.19,0.04,AUROC (%),Table 1
+MUTAG,GNNExplainer,59.77,0.67,ConfExplainer,90.14,0.97,AUROC (%),Table 1
+Benzene,GNNExplainer,50.40,0.30,ConfExplainer,77.80,1.32,AUROC (%),Table 1
+Fluoride-Carbonyl,GNNExplainer,54.72,0.67,ConfExplainer,59.27,1.48,AUROC (%),Table 1
+Alkane-Carbonyl,GNNExplainer,54.03,2.13,ConfExplainer,81.52,0.22,AUROC (%),Table 1
