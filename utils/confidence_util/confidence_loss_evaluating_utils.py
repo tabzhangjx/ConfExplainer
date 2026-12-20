@@ -1,3 +1,4 @@
+from utils.paths import data_dir
 import numpy
 import json
 import os
@@ -6,7 +7,7 @@ from matplotlib import pyplot as plt
 
 class evaluator(object):
     def __init__(self, save_path=None, file_name=None):
-        self.save_path = '/Users/path_to_yours/Desktop/Lab/XAI_GNN/XAIG_REG/data/results/confidence_evaluation/logs'
+        self.save_path = str(data_dir() / "results/confidence_evaluation/logs")
         self.explainer_name = 'CONF2PGE'
         self.explainer_name = 'PGE'
         self.dataset_name = 'ba2motif'
@@ -84,7 +85,7 @@ class evaluator(object):
             loss_log = self.load_data(loss_log_path)
             loss_log = self.process_data(loss_log, self.explainer_name)
             file_name = self.explainer_name + '_' + self.dataset_name + '_' + self.model_name + '_' + log + '.png'
-            file_path = os.path.join('/Users/path_to_yours/Desktop/Lab/XAI_GNN/XAIG_REG/data/results/figs/loss_log', file_name)
+            file_path = os.path.join(str(data_dir() / "results/figs/loss_log"), file_name)
             self.plot_data(loss_log, file_name, file_path)
 
     def find_best_performance_log(self):
@@ -104,7 +105,7 @@ class evaluator(object):
     def compare_PGE_CONFPGE(self):
         explainer_names = ['PGE', 'CONF2PGE']
         file_name = 'compare.png'
-        file_path = os.path.join('/Users/path_to_yours/Desktop/Lab/XAI_GNN/XAIG_REG/data/results/figs/loss_log',
+        file_path = os.path.join(str(data_dir() / "results/figs/loss_log"),
                                  file_name)
         # draw four figures to compare PGE and CONFPGE
         fig, axs = plt.subplots(2, 2)

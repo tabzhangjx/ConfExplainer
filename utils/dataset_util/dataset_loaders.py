@@ -1,3 +1,4 @@
+from utils.paths import data_dir
 import json
 import pickle as pkl
 import numpy as np
@@ -14,16 +15,21 @@ from utils.dataset_util.fluoride_carbonyl import FluorideCarbonyl
 from utils.dataset_util.alkane_carbonyl import AlkaneCarbonyl
 
 
+def stack_graphs(values):
+    """Preserve varying graph sizes without coercing the individual labels to objects."""
+    try:
+        return np.stack(values)
+    except ValueError:
+        out = np.empty(len(values), dtype=object)
+        out[:] = values
+        return out
+
+
 class DatasetLoader:
     def __init__(self, dataset_name, input_type, task_type):
-        self.data_root_path = '/Users/path_to_yours/Desktop/Lab/XAI_GNN/XAIG_REG/data/'
-        if not os.path.exists(self.data_root_path):
-            print('path not working: ', self.data_root_path)
-            self.data_root_path = os.getcwd()
-            self.data_root_path = os.path.join(self.data_root_path, 'data')
-            print('change to: ', self.data_root_path)
-        self.dataset_path = os.path.join(self.data_root_path, 'dataset')
-
+        self.data_root_path = str(data_dir())
+        self.dataset_path = str(data_dir() / "dataset")
+        self.task = "node" if dataset_name.startswith("syn") else "graph"
         self.dataset_name = dataset_name
         self.input_type = input_type
         self.type = task_type  # reg or cls
@@ -151,7 +157,7 @@ class DatasetLoader:
 
         # Load the chosen dataset from the pickle file.
         if self.dataset_name == "mutag":
-            path = self.dataset_path + "Mutagenicity" + '.pkl'
+            path = os.path.join(self.dataset_path, "Mutagenicity.pkl")
             if not os.path.exists(path):  # pkl not yet created
                 print("Mutag dataset pickle is not yet created, doing this now. Can take some time")
                 adjs, features, labels = load_real_dataset(path, self.dataset_path + '/Mutagenicity/Mutagenicity_')
@@ -261,7 +267,7 @@ class DatasetLoader:
             # assert 0
             np_edge_labels.append(np.array(labels))
 
-        return np.array(np_edge_labels), np.array(np_node_labels)
+        return stack_graphs(np_edge_labels), stack_graphs(np_node_labels)
 
     def load_ba2_2motifs_dataset_with_ground_truth(self, path):
         """Load the ground truth from the bareg dataset.
@@ -315,7 +321,7 @@ class DatasetLoader:
             # assert 0
             np_edge_labels.append(np.array(labels))
 
-        return np.array(np_edge_labels), np.array(np_node_labels)
+        return stack_graphs(np_edge_labels), stack_graphs(np_node_labels)
 
     def load_mutag_ground_truth(self, path):
         new_path = os.path.join(self.dataset_path, 'mutag_with_ground_truth.pkl')
@@ -389,7 +395,7 @@ class DatasetLoader:
                     labels.append(0)
             np_edge_labels.append(np.array(labels))
             np_node_labels.append(np.array([20, 21, 22, 23, 24]))
-        return adjs, features, graph_labels, np.array(np_edge_labels), np.array(np_node_labels)
+        return adjs, features, graph_labels, stack_graphs(np_edge_labels), stack_graphs(np_node_labels)
 
     def load_benzene(self):
         file_path = os.path.join(self.dataset_path, 'dataverse_files', 'benzene.npz')
@@ -423,7 +429,7 @@ class DatasetLoader:
             node_ground_truth.append(node_gt)
             edge_ground_truth.append(edge_gt)
         # print('labels: ', len(labels), np.sum(np.array(labels)))
-        return np.array(adjs), features, np.array(labels), edge_ground_truth, node_ground_truth
+        return stack_graphs(adjs), features, np.array(labels), edge_ground_truth, node_ground_truth
 
     def load_flca(self):
         file_path = os.path.join(self.dataset_path, 'dataverse_files', 'fluoride_carbonyl.npz')
@@ -457,7 +463,7 @@ class DatasetLoader:
             node_ground_truth.append(node_gt)
             edge_ground_truth.append(edge_gt)
         # print('labels: ', len(labels), np.sum(np.array(labels)))
-        return np.array(adjs), features, np.array(labels), edge_ground_truth, node_ground_truth
+        return stack_graphs(adjs), features, np.array(labels), edge_ground_truth, node_ground_truth
 
     def load_alca(self):
         file_path = os.path.join(self.dataset_path, 'dataverse_files', 'alkane_carbonyl.npz')
@@ -491,7 +497,7 @@ class DatasetLoader:
             node_ground_truth.append(node_gt)
             edge_ground_truth.append(edge_gt)
         # print('labels: ', len(labels), np.sum(np.array(labels)))
-        return np.array(adjs), features, np.array(labels), edge_ground_truth, node_ground_truth
+        return stack_graphs(adjs), features, np.array(labels), edge_ground_truth, node_ground_truth
 
     def create_data_list(self):
         """
@@ -513,11 +519,11 @@ class DatasetLoader:
             return
 
         def create_with_mask(mask):
-            indices = np.argwhere(mask).squeeze()
+            indices = np.flatnonzero(mask)
             data_list = []
             for i in indices:
                 x = torch.tensor(self.features[i])
-                edge_index = torch.tensor(self.graphs[i])
+                edge_index = torch.as_tensor(self.graphs[i]).detach().clone()
 
                 if self.type == 'cls':
                     y = torch.tensor(self.labels[i].argmax(), dtype=torch.long)
@@ -597,7 +603,7 @@ class DatasetLoader:
         if if_save:
             if_show = False
 
-        folder_path = os.path.join('data/results/visualization', explainer_name, dataset_name, model_name)
+        folder_path = os.path.join(str(data_dir() / "results/visualization"), explainer_name, dataset_name, model_name)
 
         for config in os.listdir(folder_path):
             config_path = os.path.join(folder_path, config)
@@ -633,7 +639,7 @@ class DatasetLoader:
 
     def load_results_(self, explainer_name, dataset_name, model_name):
         # bad method, only for test
-        # folder_path = os.path.join('/Users/path_to_yours/Desktop/Lab/XAI_GNN/XAIG_REG/data/results/visualization',
+        # folder_path = os.path.join(str(data_dir() / "results/visualization"),
         #                            explainer_name, dataset_name, model_name)
         folder_path = os.path.join(self.data_root_path, 'results/visualization', explainer_name, dataset_name, model_name)
         confs = os.listdir(folder_path)

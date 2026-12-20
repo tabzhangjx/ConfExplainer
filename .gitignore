@@ -169,3 +169,19 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Local experiment state
+.venv/
+.idea/
+.vscode/
+.ruff_cache/
+.DS_Store
+.ipynb_checkpoints/
+wandb/
+results/
+checkpoints/
+/data/dataset/
+/data/results/
+/data/checkpoints/
+/data/*_distribution*.json
+/confpge_tuning_results.txt

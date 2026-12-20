@@ -4,7 +4,6 @@ from torch import nn
 from torch.optim import Adam
 from torch_geometric.data import Data
 from torch_geometric.utils.convert import from_scipy_sparse_matrix, to_scipy_sparse_matrix
-from torch_sparse import SparseTensor
 from tqdm import tqdm
 import random
 import numpy as np
@@ -379,4 +378,3 @@ class PGExplainer(BaseExplainer):
                str(self.reg_coefs[1]) + '_sample_bias_' + str(self.sample_bias) + '_temp_' + str(self.temp[0]) + \
                str(self.temp[1]) + \
                '_loss_' + self.loss_name
-

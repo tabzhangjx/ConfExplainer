@@ -231,8 +231,6 @@ def to_torch_graph(graphs, task):
     :return: torch tensor
     """
     if task == 'graph':
-        return [torch.tensor(g) for g in graphs]
+        return [torch.as_tensor(g).detach().clone() for g in graphs]
     else:
         return torch.tensor(graphs)
-
-

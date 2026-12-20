@@ -3,9 +3,7 @@ import time
 import numpy as np
 from utils.confidence_util.confidence_evaluating import ConfidenceEvaluator
 
-torch.manual_seed(42)
-torch.cuda.manual_seed(42)
-np.random.seed(42)
+
 
 
 def tune_confpge(config=None):
@@ -40,4 +38,3 @@ def tune_confpge(config=None):
 
 if __name__ == '__main__':
     tune_confpge()
-

@@ -1,3 +1,4 @@
+from utils.paths import data_dir
 import random
 import numpy as np
 import pickle as pkl
@@ -95,7 +96,7 @@ def build_ba2_2motifs(samples=1000, nodes=20, num_edges=1):
     print('test_set_a', test_set_a)
     print('test_set_b', test_set_b)
 
-    data_path = os.path.join('./data/dataset', f"ba2-2motifs.pkl")
+    data_path = os.path.join(str(data_dir() / "dataset"), f"ba2-2motifs.pkl")
     with open(data_path, 'wb') as f:
         pkl.dump(data, f)
 

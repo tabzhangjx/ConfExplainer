@@ -1,35 +1,50 @@
-import shutil
+"""Resolve only the explainer requested by the experiment."""
 
-import torch
-import os
+from importlib import import_module
 
-from explainers.GNNExplainer import GNNExplainer
-from explainers.PGExplainer import PGExplainer
-from explainers.GRAD_Explainer import GRADExplainer
-from explainers.GAT_Explainer import GATExplainer
-from utils.wandb_logger import WandbLogger
-from explainers.Conf5PGExplainer import Conf5PGExplainer
-from explainers.Conf6PGExplainer import Conf6PGExplainer
+EXPLAINERS = {
+    "GNNE": ("GNNExplainer", "GNNExplainer"),
+    "PGE": ("PGExplainer", "PGExplainer"),
+    "GRAD": ("GRAD_Explainer", "GRADExplainer"),
+    "GAT": ("GAT_Explainer", "GATExplainer"),
+    "CONF5PGE": ("Conf5PGExplainer", "Conf5PGExplainer"),
+    "CONF6PGE": ("Conf6PGExplainer", "Conf6PGExplainer"),
+    "PGEDE": ("PGExplainer_deep_ensemble", "PGExplainer_deep_ensemble"),
+    "PGEBE": ("PGExplainer_bootstrap_ensemble", "PGExplainer_bootstrap_ensemble"),
+}
 
-from explainers.PGExplainer_deep_ensemble import PGExplainer_deep_ensemble
-from explainers.PGExplainer_bootstrap_ensemble import PGExplainer_bootstrap_ensemble
 
 class ExplainerSelector:
-    def __init__(self, explainer_name, model_name, dataset_name, model_to_explain,
-                 loss_type, graphs, features):
+    def __init__(
+        self,
+        explainer_name,
+        model_name,
+        dataset_name,
+        model_to_explain,
+        loss_type,
+        graphs,
+        features,
+    ):
         self.explainer_name = explainer_name
 
         self.model_name = model_name
-        if model_name in ['GraphGCN', 'GAT']:
-            self.task = 'graph'
+        if model_name in ["GraphGCN", "GAT"]:
+            self.task = "graph"
         else:
-            self.task = 'node'
+            self.task = "node"
 
         self.dataset_name = dataset_name
-        if dataset_name in ['bareg1', 'bareg2', 'bareg3', 'crippen', 'triangles', 'triangles_small']:
-            self.model_type = 'reg'
+        if dataset_name in [
+            "bareg1",
+            "bareg2",
+            "bareg3",
+            "crippen",
+            "triangles",
+            "triangles_small",
+        ]:
+            self.model_type = "reg"
         else:
-            self.model_type = 'cls'
+            self.model_type = "cls"
 
         self.model_to_explain = model_to_explain
         self.graphs = graphs
@@ -39,29 +54,18 @@ class ExplainerSelector:
         self.explainer = self.select_explainer_model()
 
     def select_explainer_model(self):
-        if self.explainer_name == 'GNNE':
-            return GNNExplainer(self.model_to_explain, self.graphs, self.features, self.task, self.model_type,
-                                self.loss_type)
-        elif self.explainer_name == 'PGE':
-            return PGExplainer(self.model_to_explain, self.graphs, self.features, self.task, self.model_type,
-                               self.loss_type)
-        elif self.explainer_name == 'GRAD':
-            return GRADExplainer(self.model_to_explain, self.graphs, self.features, self.task, self.model_type,
-                                 self.loss_type)
-        elif self.explainer_name == 'GAT':
-            return GATExplainer(self.model_to_explain, self.graphs, self.features, self.task, self.model_type,
-                                self.loss_type)
-        elif self.explainer_name == 'CONF5PGE':
-            return Conf5PGExplainer(self.model_to_explain, self.graphs, self.features, self.task, self.model_type,
-                                    self.loss_type)
-        elif self.explainer_name == 'CONF6PGE':
-            return Conf6PGExplainer(self.model_to_explain, self.graphs, self.features, self.task, self.model_type,
-                                    self.loss_type)
-        elif self.explainer_name == 'PGEDE':
-            return PGExplainer_deep_ensemble(self.model_to_explain, self.graphs, self.features, self.task, self.model_type,
-                               self.loss_type)
-        elif self.explainer_name == 'PGEBE':
-            return PGExplainer_bootstrap_ensemble(self.model_to_explain, self.graphs, self.features, self.task, self.model_type,
-                               self.loss_type)
-        else:
-            assert 0
+        try:
+            module, symbol = EXPLAINERS[self.explainer_name]
+        except KeyError:
+            raise ValueError(
+                f"Unknown explainer {self.explainer_name!r}. Available: {', '.join(EXPLAINERS)}"
+            ) from None
+        factory = getattr(import_module(f"explainers.{module}"), symbol)
+        return factory(
+            self.model_to_explain,
+            self.graphs,
+            self.features,
+            self.task,
+            self.model_type,
+            self.loss_type,
+        )

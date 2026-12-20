@@ -2,11 +2,11 @@ import torch
 import torch.nn as nn
 
 from torch import Tensor
-from torch_geometric.nn import MessagePassing
+from torch_geometric.nn import MessagePassing, Aggregation
 from typing import Tuple
 
 
-def extract_step(model: nn.Module, x: Tensor, edge_index: Tensor, detach: bool = True, forward_kwargs: dict = {}):
+def extract_step(model: nn.Module, x: Tensor, edge_index: Tensor, detach: bool = True, forward_kwargs: dict | None = None):
     '''Gets information about every layer in the graph
     Args:
 
@@ -30,18 +30,11 @@ def extract_step(model: nn.Module, x: Tensor, edge_index: Tensor, detach: bool =
 
     # --- register hooks ---
     model.apply(register_hook)
-
-    # ADDED: OWEN QUEEN --------------
-    if forward_kwargs is None:
-        _ = model(x, edge_index)
-    else:
-        _ = model(x, edge_index, **forward_kwargs)
-    # --------------------------------
-    # Remove hooks:
-    for hook in hooks:
-        hook.remove()
-
-    # --- divide layer sets ---
+    try:
+        model(x, edge_index, **(forward_kwargs or {}))
+    finally:
+        for hook in hooks:
+            hook.remove()
 
     walk_steps = []
     fc_steps = []
@@ -53,8 +46,7 @@ def extract_step(model: nn.Module, x: Tensor, edge_index: Tensor, detach: bool =
 
             step = {'input': layer[1], 'module': [], 'output': None}
 
-        elif isinstance(layer[0], GNNPool):
-            pool_flag = True
+        elif isinstance(layer[0], Aggregation) or type(layer[0]).__name__ == "GNNPool":
             if step['module']:
                 walk_steps.append(step)
 
@@ -89,20 +81,17 @@ def extract_step(model: nn.Module, x: Tensor, edge_index: Tensor, detach: bool =
     return walk_steps, fc_steps
 
 
-def get_activation(model: torch.nn.Module, x: torch.Tensor,
-                   edge_index: torch.Tensor, forward_kwargs: dict = {}):
-    """
-    Get the activation of each layer of the GNN model.
-    """
-    activation = {}
-    def get_activation():
-        def hook(model, inp, out):
-            activation['layer'] = out.detach()
-        return hook
-
-    layer.register_forward_hook(get_activation())
-
-    with torch.no_grad():
-        _ = model(x, edge_index, **forward_kwargs)
-
-    return activation['layer']
+def get_activation(model: nn.Module, x: Tensor, edge_index: Tensor,
+                   forward_kwargs: dict | None = None, *, layer: nn.Module | None = None):
+    """Read the selected layer's output, or the model output if omitted."""
+    activation = []
+    target = model if layer is None else layer
+    hook = target.register_forward_hook(lambda _, inputs, output: activation.append(output.detach()))
+    try:
+        with torch.no_grad():
+            model(x, edge_index, **(forward_kwargs or {}))
+    finally:
+        hook.remove()
+    if not activation:
+        raise ValueError("The selected layer was not called")
+    return activation[-1]
