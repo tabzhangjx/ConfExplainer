@@ -11,11 +11,25 @@ Jiaxing Zhang · Xiaoou Liu · Dongsheng Luo · Hua Wei
 <a href="#installation"><img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776AB"></a>
 <a href="#installation"><img alt="PyTorch 2.5.1" src="https://img.shields.io/badge/PyTorch-2.5.1-EE4C2C"></a>
 
-<a href="https://doi.org/10.1145/3711896.3737010">Paper</a> · <a href="https://tabzhangjx.github.io/projects/confexplainer/">Project page</a> · <a href="https://drive.google.com/file/d/1JkkSioiM6D0bwz5zEsuUZTMeWSUlozU1/view?usp=sharing">Dataset</a> · <a href="#quick-start">Quick start</a> · <a href="#experiments">Experiments</a> · <a href="#citation">Citation</a>
+<a href="https://doi.org/10.1145/3711896.3737010">Paper</a> · <a href="https://tabzhangjx.github.io/ConfExplainer/">Project page</a> · <a href="https://drive.google.com/file/d/1JkkSioiM6D0bwz5zEsuUZTMeWSUlozU1/view?usp=sharing">Dataset</a> · <a href="#quick-start">Quick start</a> · <a href="#experiments">Experiments</a> · <a href="#citation">Citation</a>
 
 </div>
 
 ConfExplainer studies how much confidence to place in an edge explanation. It trains an explainer with a confidence-aware loss and evaluates edge ranking alongside calibration. The same predictor can be used for a PGExplainer baseline.
+
+## Interactive project page
+
+[Explore the method](https://tabzhangjx.github.io/ConfExplainer/#idea) · [Compare published results](https://tabzhangjx.github.io/ConfExplainer/#results) · [Build a command](https://tabzhangjx.github.io/ConfExplainer/#code) · [Download the comparison CSV](https://tabzhangjx.github.io/ConfExplainer/results.csv)
+
+The [CPU check](https://tabzhangjx.github.io/ConfExplainer/cpu-check.csv) pairs seeds 7, 17 and 27 for one explainer epoch. It tests the code path independently of the published benchmark. After installing the dependencies, run the [check script](examples/project_check.py) from the repository root.
+
+```bash
+python examples/project_check.py data/dataset/ba2motif.pkl
+```
+
+Save [BA-2motif.pkl](https://github.com/tabzhangjx/MixupExplainer/blob/b9fda82ce76932fcb59687e1f849768a5253e0c6/MixupExplainer/ExplanationEvaluation/datasets/pkls/BA-2motif.pkl) as `data/dataset/ba2motif.pkl`. The script checks the file digest before loading it and stores its run in a temporary directory.
+
+The static site lives on the [gh-pages branch](https://github.com/tabzhangjx/ConfExplainer/tree/gh-pages).
 
 ## Installation
 
